@@ -1,0 +1,22 @@
+# Local model weights
+*.gguf
+*.bin
+*.safetensors
+
+# Private account and user data
+accounts.sqlite3*
+user_data/
+chat_history.json
+brain_memory.json
+memories/
+azure_knowledge/facts/*.json
+azure_knowledge/memories/*.json
+azure_knowledge/rules/*.json
+azure_knowledge/filters/*.json
+language_model/knowledge/*.json
+
+# Runtime and Python artifacts
+*.log
+__pycache__/
+*.py[cod]
+.env
