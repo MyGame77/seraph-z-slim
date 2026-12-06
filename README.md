@@ -20,3 +20,9 @@ Account databases, session data, chat history, memories, knowledge stores, logs,
 ## Security
 
 The backend binds to loopback only. It allows browser requests from this repository's GitHub Pages origin and uses per-session bearer tokens for the cross-origin static frontend. Keep the backend on the same device as the browser session; do not expose it on a public network.
+
+## Android / Termux launcher
+
+Clone this repository into the shared Documents folder as `Artificial-Brain-Android-ready`, place the model file at `models/qwen2.5-1.5b-instruct-q4_k_m.gguf`, and make sure Termux has Python, curl, and llama-server installed. Then run `bash backend/install-termux-on.sh` once. After that, the Termux command `on` starts the model server and local API at `127.0.0.1:8765`. Open the GitHub Pages URL on that same phone. No tunnel is used.
+
+The launcher expects the backend source at `backend/` and the model in the sibling `models/` folder. It does not upload the model or any account data to GitHub.
