@@ -1,0 +1,62 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -euo pipefail
+
+ROOT="$HOME/storage/shared/Documents/Artificial-Brain-Android-ready"
+APP="$ROOT/backend"
+MODEL="$ROOT/models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+LLAMA_URL="http://127.0.0.1:8080"
+GUI_URL="http://127.0.0.1:8765"
+
+if [ ! -s "$MODEL" ]; then
+  echo "SERAPH Z SLIM model file not found:"
+  echo "$MODEL"
+  exit 1
+fi
+if ! command -v llama-server >/dev/null 2>&1; then
+  echo "llama-server is not installed in Termux."
+  exit 1
+fi
+if [ ! -f "$APP/gui.py" ]; then
+  echo "SERAPH backend not found at: $APP"
+  exit 1
+fi
+
+mkdir -p "$APP"
+if ! curl -fsS --max-time 2 "$LLAMA_URL/health" >/dev/null 2>&1; then
+  nohup llama-server -m "$MODEL" --host 127.0.0.1 --port 8080 --ctx-size 1024 --threads 4 --parallel 1 > "$APP/llama-server.log" 2>&1 < /dev/null &
+fi
+
+ready=0
+for attempt in $(seq 1 90); do
+  if curl -fsS --max-time 2 "$LLAMA_URL/health" >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 2
+done
+if [ "$ready" -ne 1 ]; then
+  echo "llama-server did not start. Check $APP/llama-server.log"
+  exit 2
+fi
+
+if ! curl -fsS --max-time 2 "$GUI_URL/api/status" >/dev/null 2>&1; then
+  nohup env AB_LLAMA_URL="$LLAMA_URL" python "$APP/gui.py" > "$APP/gui.log" 2>&1 < /dev/null &
+fi
+
+ready=0
+for attempt in $(seq 1 30); do
+  if curl -fsS --max-time 3 "$GUI_URL/api/status" >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" -ne 1 ]; then
+  echo "SERAPH GUI did not start. Check $APP/gui.log"
+  exit 3
+fi
+
+echo "SERAPH Z SLIM is running locally."
+echo "Backend: $GUI_URL"
+echo "GitHub Pages: https://mygame77.github.io/seraph-z-slim/"
+echo "Open the GitHub Pages address on this same phone to use the hosted interface."
